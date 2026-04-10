@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#f8fafc">
+  <title>げんき I Flashcards</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #root { height: 100%; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect, useCallback, useRef } = React;
+
+    // ==========================================
+    // DATA SECTION
+    // ==========================================
+    const flashcardData = {
+      // ============ CHAPTER 1 ============
+      "Ch1: Greetings": [
+        { japanese: "おはよう", reading: "ohayou", english: "Good morning (casual)" },
+        { japanese: "おはようございます", reading: "ohayou gozaimasu", english: "Good morning (polite)" },
+        { japanese: "こんにちは", reading: "konnichiwa", english: "Hello / Good afternoon" },
+        { japanese: "こんばんは", reading: "konbanwa", english: "Good evening" },
+        { japanese: "さようなら", reading: "sayounara", english: "Goodbye" },
+        { japanese: "おやすみ", reading: "oyasumi", english: "Good night (casual)" },
+        { japanese: "おやすみなさい", reading: "oyasuminasai", english: "Good night (polite)" },
+        { japanese: "ありがとう", reading: "arigatou", english: "Thank you (casual)" },
+        { japanese: "ありがとうございます", reading: "arigatou gozaimasu", english: "Thank you (polite)" },
+        { japanese: "すみません", reading: "sumimasen", english: "Excuse me / I'm sorry" },
+        { japanese: "いいえ", reading: "iie", english: "No / You're welcome" },
+        { japanese: "いってきます", reading: "ittekimasu", english: "I'm leaving (said when leaving home)" },
+        { japanese: "いってらっしゃい", reading: "itterasshai", english: "Go and come back (response)" },
+        { japanese: "ただいま", reading: "tadaima", english: "I'm home" },
+        { japanese: "おかえり", reading: "okaeri", english: "Welcome home (casual)" },
+        { japanese: "おかえりなさい", reading: "okaerinasai", english: "Welcome home (polite)" },
+        { japanese: "いただきます", reading: "itadakimasu", english: "Said before eating" },
+        { japanese: "ごちそうさま", reading: "gochisousama", english: "Said after eating (casual)" },
+        { japanese: "ごちそうさまでした", reading: "gochisousama deshita", english: "Said after eating (polite)" },
+        { japanese: "はじめまして", reading: "hajimemashite", english: "How do you do / Nice to meet you" },
+        { japanese: "よろしくおねがいします", reading: "yoroshiku onegaishimasu", english: "Nice to meet you (polite)" },
+      ],
+      "Ch1: People": [
+        { japanese: "わたし", reading: "watashi", english: "I" },
+        { japanese: "ともだち", reading: "tomodachi", english: "friend" },
+        { japanese: "～さん", reading: "~san", english: "Mr./Ms. ~" },
+        { japanese: "～じん", reading: "~jin", english: "~ person (nationality)" },
+        { japanese: "せんせい", reading: "sensei", english: "teacher / professor" },
+        { japanese: "がくせい", reading: "gakusei", english: "student" },
+        { japanese: "だいがくせい", reading: "daigakusei", english: "college student" },
+        { japanese: "こうこうせい", reading: "koukousei", english: "high school student" },
+        { japanese: "りゅうがくせい", reading: "ryuugakusei", english: "international student" },
+        { japanese: "～ねんせい", reading: "~nensei", english: "~ year student" },
+        { japanese: "いちねんせい", reading: "ichinensei", english: "first-year student" },
+        { japanese: "せんこう", reading: "senkou", english: "major" },
+      ],
+      "Ch1: Places & Things": [
+        { japanese: "だいがく", reading: "daigaku", english: "college / university" },
+        { japanese: "でんわ", reading: "denwa", english: "telephone" },
+        { japanese: "ばんごう", reading: "bangou", english: "number" },
+        { japanese: "なまえ", reading: "namae", english: "name" },
+      ],
+      "Ch1: Countries": [
+        { japanese: "にほん", reading: "nihon", english: "Japan" },
+        { japanese: "アメリカ", reading: "amerika", english: "America" },
+        { japanese: "イギリス", reading: "igirisu", english: "Britain" },
+        { japanese: "オーストラリア", reading: "oosutoraria", english: "Australia" },
+        { japanese: "かんこく", reading: "kankoku", english: "Korea" },
+        { japanese: "ちゅうごく", reading: "chuugoku", english: "China" },
+      ],
+      "Ch1: Numbers": [
+        { japanese: "いち", reading: "ichi", english: "one (1)" },
+        { japanese: "に", reading: "ni", english: "two (2)" },
+        { japanese: "さん", reading: "san", english: "three (3)" },
+        { japanese: "よん / し", reading: "yon / shi", english: "four (4)" },
+        { japanese: "ご", reading: "go", english: "five (5)" },
+        { japanese: "ろく", reading: "roku", english: "six (6)" },
+        { japanese: "なな / しち", reading: "nana / shichi", english: "seven (7)" },
+        { japanese: "はち", reading: "hachi", english: "eight (8)" },
+        { japanese: "きゅう / く", reading: "kyuu / ku", english: "nine (9)" },
+        { japanese: "じゅう", reading: "juu", english: "ten (10)" },
+        { japanese: "じゅういち", reading: "juuichi", english: "eleven (11)" },
+        { japanese: "じゅうに", reading: "juuni", english: "twelve (12)" },
+        { japanese: "にじゅう", reading: "nijuu", english: "twenty (20)" },
+        { japanese: "ひゃく", reading: "hyaku", english: "hundred (100)" },
+        { japanese: "せん", reading: "sen", english: "thousand (1,000)" },
+        { japanese: "まん", reading: "man", english: "ten thousand (10,000)" },
+      ],
+      "Ch1: Time": [
+        { japanese: "いま", reading: "ima", english: "now" },
+        { japanese: "ごぜん", reading: "gozen", english: "A.M." },
+        { japanese: "ごご", reading: "gogo", english: "P.M." },
+        { japanese: "～じ", reading: "~ji", english: "~ o'clock" },
+        { japanese: "～ふん / ぷん", reading: "~fun / pun", english: "~ minutes" },
+        { japanese: "はん", reading: "han", english: "half" },
+        { japanese: "なんじ", reading: "nanji", english: "what time" },
+        { japanese: "なんぷん", reading: "nanpun", english: "how many minutes" },
+      ],
+      "Ch1: Questions": [
+        { japanese: "なん / なに", reading: "nan / nani", english: "what" },
+        { japanese: "なんさい / おいくつ", reading: "nansai / oikutsu", english: "how old" },
+        { japanese: "なんねんせい", reading: "nannensei", english: "what year (in school)" },
+      ],
+      "Ch1: Grammar": [
+        { japanese: "～は～です", reading: "~wa ~desu", english: "~ is ~ (copula)" },
+        { japanese: "～じゃないです", reading: "~ja nai desu", english: "~ is not ~" },
+        { japanese: "～か", reading: "~ka", english: "? (question marker)" },
+        { japanese: "～の", reading: "~no", english: "'s (possession)" },
+      ],
+
+      // ============ CHAPTER 2 ============
+      "Ch2: Demonstratives": [
+        { japanese: "これ", reading: "kore", english: "this (thing)" },
+        { japanese: "それ", reading: "sore", english: "that (thing near listener)" },
+        { japanese: "あれ", reading: "are", english: "that (thing over there)" },
+        { japanese: "どれ", reading: "dore", english: "which (thing)" },
+        { japanese: "この", reading: "kono", english: "this ~ (+ noun)" },
+        { japanese: "その", reading: "sono", english: "that ~ (+ noun)" },
+        { japanese: "あの", reading: "ano", english: "that ~ over there (+ noun)" },
+        { japanese: "どの", reading: "dono", english: "which ~ (+ noun)" },
+        { japanese: "ここ", reading: "koko", english: "here" },
+        { japanese: "そこ", reading: "soko", english: "there" },
+        { japanese: "あそこ", reading: "asoko", english: "over there" },
+        { japanese: "どこ", reading: "doko", english: "where" },
+        { japanese: "だれ", reading: "dare", english: "who" },
+      ],
+      "Ch2: Things": [
+        { japanese: "かさ", reading: "kasa", english: "umbrella" },
+        { japanese: "かばん", reading: "kaban", english: "bag" },
+        { japanese: "くつ", reading: "kutsu", english: "shoes" },
+        { japanese: "さいふ", reading: "saifu", english: "wallet" },
+        { japanese: "ジーンズ", reading: "jiinzu", english: "jeans" },
+        { japanese: "じしょ", reading: "jisho", english: "dictionary" },
+        { japanese: "じてんしゃ", reading: "jitensha", english: "bicycle" },
+        { japanese: "しんぶん", reading: "shinbun", english: "newspaper" },
+        { japanese: "Tシャツ", reading: "tiishatsu", english: "T-shirt" },
+        { japanese: "とけい", reading: "tokei", english: "watch / clock" },
+        { japanese: "ノート", reading: "nooto", english: "notebook" },
+        { japanese: "ペン", reading: "pen", english: "pen" },
+        { japanese: "ぼうし", reading: "boushi", english: "hat / cap" },
+        { japanese: "ほん", reading: "hon", english: "book" },
+        { japanese: "かぎ", reading: "kagi", english: "key" },
+        { japanese: "えんぴつ", reading: "enpitsu", english: "pencil" },
+        { japanese: "けしゴム", reading: "keshigomu", english: "eraser" },
+        { japanese: "ざっし", reading: "zasshi", english: "magazine" },
+      ],
+      "Ch2: Places": [
+        { japanese: "きっさてん", reading: "kissaten", english: "café" },
+        { japanese: "ぎんこう", reading: "ginkou", english: "bank" },
+        { japanese: "トイレ", reading: "toire", english: "toilet / restroom" },
+        { japanese: "としょかん", reading: "toshokan", english: "library" },
+        { japanese: "ゆうびんきょく", reading: "yuubinkyoku", english: "post office" },
+      ],
+      "Ch2: Food & Drink": [
+        { japanese: "おちゃ", reading: "ocha", english: "green tea" },
+        { japanese: "コーヒー", reading: "koohii", english: "coffee" },
+        { japanese: "みず", reading: "mizu", english: "water" },
+        { japanese: "さかな", reading: "sakana", english: "fish" },
+        { japanese: "とんかつ", reading: "tonkatsu", english: "pork cutlet" },
+        { japanese: "にく", reading: "niku", english: "meat" },
+        { japanese: "メニュー", reading: "menyuu", english: "menu" },
+        { japanese: "やさい", reading: "yasai", english: "vegetable" },
+      ],
+      "Ch2: Shopping": [
+        { japanese: "えん", reading: "en", english: "yen" },
+        { japanese: "たかい", reading: "takai", english: "expensive" },
+        { japanese: "いくら", reading: "ikura", english: "how much" },
+        { japanese: "～をください", reading: "~wo kudasai", english: "Please give me ~" },
+      ],
+      "Ch2: Grammar": [
+        { japanese: "～も", reading: "~mo", english: "~ too / also" },
+        { japanese: "～ね", reading: "~ne", english: "~, isn't it? (agreement)" },
+        { japanese: "～よ", reading: "~yo", english: "~ (emphasis)" },
+        { japanese: "そうです", reading: "sou desu", english: "That's right" },
+        { japanese: "そうですか", reading: "sou desu ka", english: "Is that so?" },
+      ],
+      // ============ CHAPTER 3 ============
+      "Ch3: Entertainment": [
+        { japanese: "えいが", reading: "eiga", english: "movie" },
+        { japanese: "おんがく", reading: "ongaku", english: "music" },
+        { japanese: "ざっし", reading: "zasshi", english: "magazine" },
+        { japanese: "スポーツ", reading: "supootsu", english: "sports" },
+        { japanese: "デート", reading: "deeto", english: "date" },
+        { japanese: "テニス", reading: "tenisu", english: "tennis" },
+        { japanese: "テレビ", reading: "terebi", english: "TV" },
+      ],
+      "Ch3: Meals": [
+        { japanese: "アイスクリーム", reading: "aisukuriimu", english: "ice cream" },
+        { japanese: "あさごはん", reading: "asagohan", english: "breakfast" },
+        { japanese: "おさけ", reading: "osake", english: "sake / alcohol" },
+        { japanese: "おべんとう", reading: "obentou", english: "boxed lunch" },
+        { japanese: "ばんごはん", reading: "bangohan", english: "dinner" },
+        { japanese: "ハンバーガー", reading: "hanbaagaa", english: "hamburger" },
+        { japanese: "ひるごはん", reading: "hirugohan", english: "lunch" },
+      ],
+      "Ch3: Places": [
+        { japanese: "いえ", reading: "ie", english: "home / house" },
+        { japanese: "うち", reading: "uchi", english: "home / house / my place" },
+        { japanese: "がっこう", reading: "gakkou", english: "school" },
+      ],
+      "Ch3: Time Words": [
+        { japanese: "あさ", reading: "asa", english: "morning" },
+        { japanese: "あした", reading: "ashita", english: "tomorrow" },
+        { japanese: "いつ", reading: "itsu", english: "when" },
+        { japanese: "きょう", reading: "kyou", english: "today" },
+        { japanese: "～ごろ", reading: "~goro", english: "at about ~" },
+        { japanese: "こんばん", reading: "konban", english: "tonight" },
+        { japanese: "しゅうまつ", reading: "shuumatsu", english: "weekend" },
+        { japanese: "どようび", reading: "doyoubi", english: "Saturday" },
+        { japanese: "にちようび", reading: "nichiyoubi", english: "Sunday" },
+        { japanese: "まいにち", reading: "mainichi", english: "every day" },
+        { japanese: "まいばん", reading: "maiban", english: "every night" },
+      ],
+      "Ch3: U-verbs": [
+        { japanese: "いく", reading: "iku", english: "to go" },
+        { japanese: "かえる", reading: "kaeru", english: "to go back / return" },
+        { japanese: "きく", reading: "kiku", english: "to listen / to ask" },
+        { japanese: "のむ", reading: "nomu", english: "to drink" },
+        { japanese: "はなす", reading: "hanasu", english: "to speak / to talk" },
+        { japanese: "よむ", reading: "yomu", english: "to read" },
+      ],
+      "Ch3: Ru-verbs": [
+        { japanese: "おきる", reading: "okiru", english: "to get up" },
+        { japanese: "たべる", reading: "taberu", english: "to eat" },
+        { japanese: "ねる", reading: "neru", english: "to sleep / go to bed" },
+        { japanese: "みる", reading: "miru", english: "to see / watch" },
+      ],
+      "Ch3: Irregular Verbs": [
+        { japanese: "くる", reading: "kuru", english: "to come" },
+        { japanese: "する", reading: "suru", english: "to do" },
+        { japanese: "べんきょうする", reading: "benkyou suru", english: "to study" },
+      ],
+      "Ch3: Adverbs": [
+        { japanese: "あまり", reading: "amari", english: "not much (+ negative)" },
+        { japanese: "ぜんぜん", reading: "zenzen", english: "not at all (+ negative)" },
+        { japanese: "たいてい", reading: "taitei", english: "usually" },
+        { japanese: "ちょっと", reading: "chotto", english: "a little" },
+        { japanese: "ときどき", reading: "tokidoki", english: "sometimes" },
+        { japanese: "よく", reading: "yoku", english: "often / well" },
+      ],
+      "Ch3: Particles": [
+        { japanese: "～を", reading: "~wo", english: "object marker" },
+        { japanese: "～で", reading: "~de", english: "at / in (place of action)" },
+        { japanese: "～に", reading: "~ni", english: "to (destination) / at (time)" },
+        { japanese: "～へ", reading: "~e", english: "to (direction)" },
+        { japanese: "～ます", reading: "~masu", english: "polite verb ending" },
+        { japanese: "～ません", reading: "~masen", english: "polite negative" },
+        { japanese: "～ましょう", reading: "~mashou", english: "let's ~" },
+      ],
+
+      // ============ CHAPTER 4 ============
+      "Ch4: Family": [
+        { japanese: "おとうさん", reading: "otousan", english: "father" },
+        { japanese: "おかあさん", reading: "okaasan", english: "mother" },
+        { japanese: "おにいさん", reading: "oniisan", english: "older brother" },
+        { japanese: "おねえさん", reading: "oneesan", english: "older sister" },
+        { japanese: "おとうと", reading: "otouto", english: "younger brother" },
+        { japanese: "いもうと", reading: "imouto", english: "younger sister" },
+        { japanese: "かぞく", reading: "kazoku", english: "family" },
+        { japanese: "ひと", reading: "hito", english: "person" },
+      ],
+      "Ch4: Things": [
+        { japanese: "おかね", reading: "okane", english: "money" },
+        { japanese: "でんしゃ", reading: "densha", english: "train" },
+        { japanese: "くるま", reading: "kuruma", english: "car" },
+        { japanese: "てがみ", reading: "tegami", english: "letter" },
+        { japanese: "しゃしん", reading: "shashin", english: "picture / photograph" },
+        { japanese: "みせ", reading: "mise", english: "shop / store" },
+        { japanese: "レストラン", reading: "resutoran", english: "restaurant" },
+      ],
+      "Ch4: Existence": [
+        { japanese: "ある", reading: "aru", english: "there is (inanimate)" },
+        { japanese: "いる", reading: "iru", english: "there is (animate)" },
+      ],
+      "Ch4: い-Adjectives": [
+        { japanese: "あたらしい", reading: "atarashii", english: "new" },
+        { japanese: "あつい", reading: "atsui", english: "hot (weather)" },
+        { japanese: "いそがしい", reading: "isogashii", english: "busy" },
+        { japanese: "おおきい", reading: "ookii", english: "big / large" },
+        { japanese: "おもしろい", reading: "omoshiroi", english: "interesting / funny" },
+        { japanese: "かわいい", reading: "kawaii", english: "cute" },
+        { japanese: "こわい", reading: "kowai", english: "scary / frightening" },
+        { japanese: "さむい", reading: "samui", english: "cold (weather)" },
+        { japanese: "たのしい", reading: "tanoshii", english: "fun" },
+        { japanese: "ちいさい", reading: "chiisai", english: "small / little" },
+        { japanese: "つまらない", reading: "tsumaranai", english: "boring" },
+        { japanese: "ながい", reading: "nagai", english: "long" },
+        { japanese: "はやい", reading: "hayai", english: "fast / early" },
+        { japanese: "ふるい", reading: "furui", english: "old (thing)" },
+        { japanese: "むずかしい", reading: "muzukashii", english: "difficult" },
+        { japanese: "やさしい", reading: "yasashii", english: "easy / kind" },
+        { japanese: "やすい", reading: "yasui", english: "cheap / inexpensive" },
+      ],
+      "Ch4: な-Adjectives": [
+        { japanese: "きれい（な）", reading: "kirei (na)", english: "beautiful / clean" },
+        { japanese: "げんき（な）", reading: "genki (na)", english: "healthy / energetic" },
+        { japanese: "しずか（な）", reading: "shizuka (na)", english: "quiet" },
+        { japanese: "すき（な）", reading: "suki (na)", english: "to like" },
+        { japanese: "きらい（な）", reading: "kirai (na)", english: "to dislike" },
+        { japanese: "にぎやか（な）", reading: "nigiyaka (na)", english: "lively" },
+        { japanese: "ハンサム（な）", reading: "hansamu (na)", english: "handsome" },
+        { japanese: "ひま（な）", reading: "hima (na)", english: "free (time)" },
+        { japanese: "だいすき（な）", reading: "daisuki (na)", english: "to love / like very much" },
+        { japanese: "だいきらい（な）", reading: "daikirai (na)", english: "to hate" },
+      ],
+      "Ch4: Grammar": [
+        { japanese: "～がある", reading: "~ga aru", english: "there is ~ (inanimate)" },
+        { japanese: "～がいる", reading: "~ga iru", english: "there is ~ (animate)" },
+        { japanese: "～から", reading: "~kara", english: "because ~" },
+        { japanese: "どうして", reading: "doushite", english: "why" },
+        { japanese: "だから", reading: "dakara", english: "so / therefore" },
+      ],
+
+      // ============ CHAPTER 5 ============
+      "Ch5: Activities": [
+        { japanese: "パーティー", reading: "paatii", english: "party" },
+        { japanese: "しけん", reading: "shiken", english: "exam" },
+        { japanese: "きのう", reading: "kinou", english: "yesterday" },
+        { japanese: "～じかん", reading: "~jikan", english: "~ hours" },
+      ],
+      "Ch5: Verbs": [
+        { japanese: "あそぶ", reading: "asobu", english: "to play / hang out" },
+        { japanese: "いそぐ", reading: "isogu", english: "to hurry" },
+        { japanese: "およぐ", reading: "oyogu", english: "to swim" },
+        { japanese: "かう", reading: "kau", english: "to buy" },
+        { japanese: "かく", reading: "kaku", english: "to write" },
+        { japanese: "とる", reading: "toru", english: "to take (picture)" },
+        { japanese: "まつ", reading: "matsu", english: "to wait" },
+        { japanese: "わかる", reading: "wakaru", english: "to understand" },
+      ],
+      "Ch5: Te-form": [
+        { japanese: "～て", reading: "~te", english: "te-form (connecting)" },
+        { japanese: "～てください", reading: "~te kudasai", english: "please do ~" },
+        { japanese: "～てもいいですか", reading: "~temo ii desu ka", english: "may I ~?" },
+        { japanese: "～てはいけません", reading: "~tewa ikemasen", english: "must not ~" },
+      ],
+      "Ch5: Expressions": [
+        { japanese: "ごめんなさい", reading: "gomen nasai", english: "I'm sorry" },
+        { japanese: "どうぞ", reading: "douzo", english: "please / go ahead" },
+        { japanese: "～から", reading: "~kara", english: "from ~" },
+        { japanese: "～まで", reading: "~made", english: "to / until ~" },
+      ],
+
+      // ============ CHAPTER 6 ============
+      "Ch6: Body Parts": [
+        { japanese: "あし", reading: "ashi", english: "foot / leg" },
+        { japanese: "あたま", reading: "atama", english: "head" },
+        { japanese: "おなか", reading: "onaka", english: "stomach" },
+        { japanese: "かお", reading: "kao", english: "face" },
+        { japanese: "くち", reading: "kuchi", english: "mouth" },
+        { japanese: "て", reading: "te", english: "hand" },
+        { japanese: "のど", reading: "nodo", english: "throat" },
+        { japanese: "は", reading: "ha", english: "tooth" },
+        { japanese: "はな", reading: "hana", english: "nose" },
+        { japanese: "みみ", reading: "mimi", english: "ear" },
+        { japanese: "め", reading: "me", english: "eye" },
+      ],
+      "Ch6: Health": [
+        { japanese: "かぜ", reading: "kaze", english: "cold (illness)" },
+        { japanese: "ねつ", reading: "netsu", english: "fever" },
+        { japanese: "びょうき", reading: "byouki", english: "illness / sickness" },
+        { japanese: "くすり", reading: "kusuri", english: "medicine" },
+        { japanese: "びょういん", reading: "byouin", english: "hospital" },
+      ],
+      "Ch6: Verbs": [
+        { japanese: "あらう", reading: "arau", english: "to wash" },
+        { japanese: "いう", reading: "iu", english: "to say" },
+        { japanese: "おふろにはいる", reading: "ofuro ni hairu", english: "to take a bath" },
+        { japanese: "かえす", reading: "kaesu", english: "to return (something)" },
+        { japanese: "けす", reading: "kesu", english: "to turn off / erase" },
+        { japanese: "しぬ", reading: "shinu", english: "to die" },
+        { japanese: "すわる", reading: "suwaru", english: "to sit down" },
+        { japanese: "たつ", reading: "tatsu", english: "to stand up" },
+        { japanese: "たばこをすう", reading: "tabako wo suu", english: "to smoke" },
+        { japanese: "つかう", reading: "tsukau", english: "to use" },
+        { japanese: "てつだう", reading: "tetsudau", english: "to help" },
+        { japanese: "はいる", reading: "hairu", english: "to enter" },
+        { japanese: "もつ", reading: "motsu", english: "to hold / carry" },
+        { japanese: "やすむ", reading: "yasumu", english: "to rest / be absent" },
+      ],
+      "Ch6: Adjectives": [
+        { japanese: "いたい", reading: "itai", english: "painful" },
+        { japanese: "せがたかい", reading: "sega takai", english: "tall (person)" },
+        { japanese: "せがひくい", reading: "sega hikui", english: "short (person)" },
+        { japanese: "あたまがいい", reading: "atama ga ii", english: "smart / clever" },
+      ],
+      "Ch6: Grammar": [
+        { japanese: "～ている", reading: "~te iru", english: "is ~ing / state" },
+        { japanese: "～てから", reading: "~te kara", english: "after doing ~" },
+      ],
+
+      // ============ CHAPTER 7 ============
+      "Ch7: Food": [
+        { japanese: "ぎゅうにく", reading: "gyuuniku", english: "beef" },
+        { japanese: "とりにく", reading: "toriniku", english: "chicken" },
+        { japanese: "ぶたにく", reading: "butaniku", english: "pork" },
+        { japanese: "りょうり", reading: "ryouri", english: "cooking / cuisine" },
+        { japanese: "トマト", reading: "tomato", english: "tomato" },
+      ],
+      "Ch7: Things": [
+        { japanese: "かみ", reading: "kami", english: "paper / hair" },
+        { japanese: "きって", reading: "kitte", english: "postage stamp" },
+        { japanese: "クレジットカード", reading: "kurejitto kaado", english: "credit card" },
+        { japanese: "ごみ", reading: "gomi", english: "garbage" },
+        { japanese: "でんき", reading: "denki", english: "electricity / light" },
+        { japanese: "まど", reading: "mado", english: "window" },
+        { japanese: "よやく", reading: "yoyaku", english: "reservation" },
+      ],
+      "Ch7: Counters": [
+        { japanese: "〜こ", reading: "~ko", english: "counter for small items" },
+        { japanese: "〜さつ", reading: "~satsu", english: "counter for books" },
+        { japanese: "〜だい", reading: "~dai", english: "counter for machines" },
+        { japanese: "〜ひき / びき / ぴき", reading: "~hiki/biki/piki", english: "counter for animals" },
+        { japanese: "〜ほん / ぼん / ぽん", reading: "~hon/bon/pon", english: "counter for long objects" },
+        { japanese: "〜まい", reading: "~mai", english: "counter for flat objects" },
+      ],
+      "Ch7: Verbs": [
+        { japanese: "あける", reading: "akeru", english: "to open" },
+        { japanese: "おしえる", reading: "oshieru", english: "to teach / tell" },
+        { japanese: "おりる", reading: "oriru", english: "to get off" },
+        { japanese: "かりる", reading: "kariru", english: "to borrow" },
+        { japanese: "しめる", reading: "shimeru", english: "to close" },
+        { japanese: "つける", reading: "tsukeru", english: "to turn on" },
+        { japanese: "みせる", reading: "miseru", english: "to show" },
+        { japanese: "わすれる", reading: "wasureru", english: "to forget" },
+        { japanese: "おろす", reading: "orosu", english: "to withdraw (money)" },
+        { japanese: "かかる", reading: "kakaru", english: "to take (time/money)" },
+        { japanese: "すてる", reading: "suteru", english: "to throw away" },
+        { japanese: "のる", reading: "noru", english: "to ride / get on" },
+      ],
+      "Ch7: Giving & Receiving": [
+        { japanese: "あげる", reading: "ageru", english: "to give (to others)" },
+        { japanese: "くれる", reading: "kureru", english: "to give (to me)" },
+        { japanese: "もらう", reading: "morau", english: "to receive" },
+      ],
+      "Ch7: Grammar": [
+        { japanese: "〜ないでください", reading: "~naide kudasai", english: "please don't ~" },
+        { japanese: "〜のが好きです", reading: "~no ga suki desu", english: "I like to ~" },
+        { japanese: "〜のが上手です", reading: "~no ga jouzu desu", english: "to be good at ~" },
+        { japanese: "〜のが下手です", reading: "~no ga heta desu", english: "to be bad at ~" },
+      ],
+
+      // ============ CHAPTER 8 ============
+      "Ch8: Activities": [
+        { japanese: "うみ", reading: "umi", english: "sea" },
+        { japanese: "きもの", reading: "kimono", english: "kimono" },
+        { japanese: "こうえん", reading: "kouen", english: "park" },
+        { japanese: "サッカー", reading: "sakkaa", english: "soccer" },
+        { japanese: "シャツ", reading: "shatsu", english: "shirt" },
+        { japanese: "しょくどう", reading: "shokudou", english: "cafeteria / dining hall" },
+        { japanese: "スキー", reading: "sukii", english: "ski(ing)" },
+        { japanese: "プレゼント", reading: "purezento", english: "present / gift" },
+        { japanese: "やま", reading: "yama", english: "mountain" },
+      ],
+      "Ch8: Time": [
+        { japanese: "おととい", reading: "ototoi", english: "the day before yesterday" },
+        { japanese: "きょねん", reading: "kyonen", english: "last year" },
+        { japanese: "こんげつ", reading: "kongetsu", english: "this month" },
+        { japanese: "ことし", reading: "kotoshi", english: "this year" },
+        { japanese: "せんげつ", reading: "sengetsu", english: "last month" },
+        { japanese: "らいげつ", reading: "raigetsu", english: "next month" },
+        { japanese: "らいねん", reading: "rainen", english: "next year" },
+      ],
+      "Ch8: Adjectives": [
+        { japanese: "あたたかい", reading: "atatakai", english: "warm" },
+        { japanese: "おそい", reading: "osoi", english: "slow / late" },
+        { japanese: "すずしい", reading: "suzushii", english: "cool (weather)" },
+        { japanese: "つめたい", reading: "tsumetai", english: "cold (to touch)" },
+        { japanese: "ねむい", reading: "nemui", english: "sleepy" },
+      ],
+      "Ch8: Verbs": [
+        { japanese: "あう", reading: "au", english: "to meet" },
+        { japanese: "きる", reading: "kiru", english: "to wear (above waist)" },
+        { japanese: "はく", reading: "haku", english: "to wear (below waist)" },
+        { japanese: "かぶる", reading: "kaburu", english: "to put on (head)" },
+        { japanese: "しる", reading: "shiru", english: "to get to know" },
+        { japanese: "すむ", reading: "sumu", english: "to live" },
+        { japanese: "はたらく", reading: "hataraku", english: "to work" },
+        { japanese: "ふとる", reading: "futoru", english: "to gain weight" },
+        { japanese: "やせる", reading: "yaseru", english: "to lose weight" },
+        { japanese: "けっこんする", reading: "kekkon suru", english: "to get married" },
+      ],
+      "Ch8: Grammar": [
+        { japanese: "〜が", reading: "~ga", english: "subject marker" },
+        { japanese: "〜けど", reading: "~kedo", english: "but / although" },
+      ],
+
+      // ============ CHAPTER 9 ============
+      "Ch9: Nouns": [
+        { japanese: "いろ", reading: "iro", english: "color" },
+        { japanese: "おみやげ", reading: "omiyage", english: "souvenir" },
+        { japanese: "からだ", reading: "karada", english: "body" },
+        { japanese: "キャンプ", reading: "kyanpu", english: "camp" },
+        { japanese: "こと", reading: "koto", english: "thing (abstract)" },
+        { japanese: "ことば", reading: "kotoba", english: "word / language" },
+        { japanese: "しごと", reading: "shigoto", english: "work / job" },
+        { japanese: "ところ", reading: "tokoro", english: "place" },
+      ],
+      "Ch9: Seasons": [
+        { japanese: "なつ", reading: "natsu", english: "summer" },
+        { japanese: "はる", reading: "haru", english: "spring" },
+        { japanese: "あき", reading: "aki", english: "fall / autumn" },
+        { japanese: "ふゆ", reading: "fuyu", english: "winter" },
+      ],
+      "Ch9: Colors": [
+        { japanese: "あおい", reading: "aoi", english: "blue" },
+        { japanese: "あかい", reading: "akai", english: "red" },
+        { japanese: "くろい", reading: "kuroi", english: "black" },
+        { japanese: "しろい", reading: "shiroi", english: "white" },
+      ],
+      "Ch9: Adjectives": [
+        { japanese: "いじわる（な）", reading: "ijiwaru (na)", english: "mean-spirited" },
+        { japanese: "おとなしい", reading: "otonashii", english: "quiet / mild" },
+        { japanese: "かっこいい", reading: "kakkoii", english: "cool / good-looking" },
+      ],
+      "Ch9: Verbs": [
+        { japanese: "おどる", reading: "odoru", english: "to dance" },
+        { japanese: "おわる", reading: "owaru", english: "to end" },
+        { japanese: "にんきがある", reading: "ninki ga aru", english: "to be popular" },
+        { japanese: "はじまる", reading: "hajimaru", english: "to begin" },
+        { japanese: "ひく", reading: "hiku", english: "to play (instrument)" },
+        { japanese: "もらう", reading: "morau", english: "to receive" },
+        { japanese: "おぼえる", reading: "oboeru", english: "to memorize" },
+        { japanese: "でる", reading: "deru", english: "to appear / exit" },
+        { japanese: "うんどうする", reading: "undou suru", english: "to exercise" },
+        { japanese: "さんぽする", reading: "sanpo suru", english: "to take a walk" },
+      ],
+      "Ch9: Adverbs": [
+        { japanese: "いつも", reading: "itsumo", english: "always" },
+        { japanese: "〜かい", reading: "~kai", english: "~ time(s)" },
+        { japanese: "ぜひ", reading: "zehi", english: "by all means" },
+        { japanese: "ずっと", reading: "zutto", english: "for a long time / all along" },
+        { japanese: "はじめて", reading: "hajimete", english: "for the first time" },
+      ],
+      "Ch9: Grammar": [
+        { japanese: "〜たい", reading: "~tai", english: "want to ~" },
+        { japanese: "〜たり〜たりする", reading: "~tari ~tari suru", english: "do things like ~ and ~" },
+        { japanese: "〜ことがある", reading: "~koto ga aru", english: "have done ~ before" },
+      ],
+
+      // ============ CHAPTER 10 ============
+      "Ch10: Nouns": [
+        { japanese: "インターネット", reading: "intaanetto", english: "internet" },
+        { japanese: "うた", reading: "uta", english: "song" },
+        { japanese: "おてら", reading: "otera", english: "temple" },
+        { japanese: "おんせん", reading: "onsen", english: "hot spring" },
+        { japanese: "かんじ", reading: "kanji", english: "kanji / Chinese character" },
+        { japanese: "きょうかしょ", reading: "kyoukasho", english: "textbook" },
+        { japanese: "こんど", reading: "kondo", english: "next time" },
+        { japanese: "さくぶん", reading: "sakubun", english: "essay / composition" },
+        { japanese: "しあい", reading: "shiai", english: "match / game" },
+        { japanese: "じんじゃ", reading: "jinja", english: "shrine" },
+        { japanese: "せかい", reading: "sekai", english: "world" },
+        { japanese: "ちかてつ", reading: "chikatetsu", english: "subway" },
+        { japanese: "てんきよほう", reading: "tenki yohou", english: "weather forecast" },
+        { japanese: "どうぶつえん", reading: "doubutsuen", english: "zoo" },
+        { japanese: "ばしょ", reading: "basho", english: "place" },
+        { japanese: "べんごし", reading: "bengoshi", english: "lawyer" },
+        { japanese: "ぼく", reading: "boku", english: "I (male)" },
+        { japanese: "やきゅう", reading: "yakyuu", english: "baseball" },
+      ],
+      "Ch10: Verbs": [
+        { japanese: "あめがふる", reading: "ame ga furu", english: "rain falls" },
+        { japanese: "あるく", reading: "aruku", english: "to walk" },
+        { japanese: "かんがえる", reading: "kangaeru", english: "to think" },
+        { japanese: "きえる", reading: "kieru", english: "to disappear" },
+        { japanese: "しらべる", reading: "shiraberu", english: "to look into / investigate" },
+        { japanese: "つかれる", reading: "tsukareru", english: "to get tired" },
+        { japanese: "でかける", reading: "dekakeru", english: "to go out" },
+        { japanese: "つく", reading: "tsuku", english: "to arrive" },
+        { japanese: "やくにたつ", reading: "yaku ni tatsu", english: "to be useful" },
+      ],
+      "Ch10: Comparison": [
+        { japanese: "〜のほうが〜より", reading: "~no hou ga ~yori", english: "~ is more ~ than ~" },
+        { japanese: "〜のなかで〜がいちばん", reading: "~no naka de ~ga ichiban", english: "~ is the most ~ among ~" },
+        { japanese: "どちら", reading: "dochira", english: "which (of two)" },
+        { japanese: "どっち", reading: "docchi", english: "which (of two, casual)" },
+      ],
+      "Ch10: Grammar": [
+        { japanese: "〜つもり", reading: "~tsumori", english: "intend to ~" },
+        { japanese: "〜になる", reading: "~ni naru", english: "to become ~" },
+        { japanese: "〜でしょう", reading: "~deshou", english: "probably / I think" },
+      ],
+
+      // ============ CHAPTER 11 ============
+      "Ch11: Nouns": [
+        { japanese: "アルバイト", reading: "arubaito", english: "part-time job" },
+        { japanese: "えき", reading: "eki", english: "station" },
+        { japanese: "おきゃくさん", reading: "okyakusan", english: "guest / customer" },
+        { japanese: "おこさん", reading: "okosan", english: "(someone's) child" },
+        { japanese: "おすすめ", reading: "osusume", english: "recommendation" },
+        { japanese: "グラス", reading: "gurasu", english: "glass (for drinking)" },
+        { japanese: "クリスマス", reading: "kurisumasu", english: "Christmas" },
+        { japanese: "さとう", reading: "satou", english: "sugar" },
+        { japanese: "しお", reading: "shio", english: "salt" },
+        { japanese: "しょうゆ", reading: "shouyu", english: "soy sauce" },
+        { japanese: "スプーン", reading: "supuun", english: "spoon" },
+        { japanese: "せんたく", reading: "sentaku", english: "laundry" },
+        { japanese: "そうじ", reading: "souji", english: "cleaning" },
+        { japanese: "チケット", reading: "chiketto", english: "ticket" },
+        { japanese: "ちょきん", reading: "chokin", english: "savings" },
+        { japanese: "てつや", reading: "tetsuya", english: "staying up all night" },
+        { japanese: "バイト", reading: "baito", english: "part-time job (casual)" },
+        { japanese: "はし", reading: "hashi", english: "chopsticks" },
+        { japanese: "みずうみ", reading: "mizuumi", english: "lake" },
+        { japanese: "りょこう", reading: "ryokou", english: "travel" },
+      ],
+      "Ch11: Verbs": [
+        { japanese: "いれる", reading: "ireru", english: "to put in / insert" },
+        { japanese: "おくれる", reading: "okureru", english: "to be late" },
+        { japanese: "おこす", reading: "okosu", english: "to wake (someone) up" },
+        { japanese: "おごる", reading: "ogoru", english: "to treat / pay for" },
+        { japanese: "おちる", reading: "ochiru", english: "to fall / drop" },
+        { japanese: "かんぱいする", reading: "kanpai suru", english: "to make a toast" },
+        { japanese: "きがえる", reading: "kigaeru", english: "to change clothes" },
+        { japanese: "つれていく", reading: "tsureteiku", english: "to take (someone)" },
+        { japanese: "なくす", reading: "nakusu", english: "to lose (something)" },
+        { japanese: "なれる", reading: "nareru", english: "to get used to" },
+        { japanese: "はこぶ", reading: "hakobu", english: "to carry" },
+        { japanese: "はらう", reading: "harau", english: "to pay" },
+        { japanese: "まにあう", reading: "maniau", english: "to be in time" },
+        { japanese: "むかえにいく", reading: "mukae ni iku", english: "to go pick up" },
+      ],
+      "Ch11: Grammar": [
+        { japanese: "〜たいと思っています", reading: "~tai to omotteimasu", english: "I'm thinking of doing ~" },
+        { japanese: "〜てあげる", reading: "~te ageru", english: "do ~ for (someone)" },
+        { japanese: "〜てくれる", reading: "~te kureru", english: "(someone) does ~ for me" },
+        { japanese: "〜てもらう", reading: "~te morau", english: "have (someone) do ~" },
+      ],
+
+      // ============ CHAPTER 12 ============
+      "Ch12: Nouns": [
+        { japanese: "うそ", reading: "uso", english: "lie" },
+        { japanese: "うわさ", reading: "uwasa", english: "rumor" },
+        { japanese: "けいかく", reading: "keikaku", english: "plan" },
+        { japanese: "じゅぎょう", reading: "jugyou", english: "class / lesson" },
+        { japanese: "せいかつ", reading: "seikatsu", english: "life / living" },
+        { japanese: "ちこく", reading: "chikoku", english: "being late" },
+        { japanese: "はなし", reading: "hanashi", english: "story / talk" },
+        { japanese: "メール", reading: "meeru", english: "e-mail" },
+        { japanese: "ゆめ", reading: "yume", english: "dream" },
+      ],
+      "Ch12: Adjectives": [
+        { japanese: "うるさい", reading: "urusai", english: "noisy / annoying" },
+        { japanese: "おかしい", reading: "okashii", english: "strange / funny" },
+        { japanese: "きびしい", reading: "kibishii", english: "strict" },
+        { japanese: "すごい", reading: "sugoi", english: "amazing / awful" },
+        { japanese: "ちかい", reading: "chikai", english: "close / near" },
+        { japanese: "とおい", reading: "tooi", english: "far" },
+      ],
+      "Ch12: Verbs": [
+        { japanese: "あきらめる", reading: "akirameru", english: "to give up" },
+        { japanese: "あやまる", reading: "ayamaru", english: "to apologize" },
+        { japanese: "おす", reading: "osu", english: "to push / press" },
+        { japanese: "がんばる", reading: "ganbaru", english: "to do one's best" },
+        { japanese: "きをつける", reading: "ki wo tsukeru", english: "to be careful" },
+        { japanese: "しらせる", reading: "shiraseru", english: "to inform" },
+        { japanese: "たのむ", reading: "tanomu", english: "to ask (a favor)" },
+        { japanese: "つきあう", reading: "tsukiau", english: "to go out with" },
+        { japanese: "なる", reading: "naru", english: "to become" },
+        { japanese: "ふる", reading: "furu", english: "to fall (rain/snow)" },
+        { japanese: "まける", reading: "makeru", english: "to lose (a game)" },
+        { japanese: "かつ", reading: "katsu", english: "to win" },
+        { japanese: "やくそくをまもる", reading: "yakusoku wo mamoru", english: "to keep a promise" },
+      ],
+      "Ch12: Grammar": [
+        { japanese: "〜んです", reading: "~n desu", english: "it is that ~ (explanation)" },
+        { japanese: "〜すぎる", reading: "~sugiru", english: "too much ~" },
+        { japanese: "〜ほうがいい", reading: "~hou ga ii", english: "it's better to ~" },
+        { japanese: "〜ので", reading: "~node", english: "because ~" },
+        { japanese: "〜なくてもいい", reading: "~nakutemo ii", english: "don't have to ~" },
+        { japanese: "〜みたい", reading: "~mitai", english: "looks like ~" },
+        { japanese: "〜まえに", reading: "~mae ni", english: "before ~" },
+        { japanese: "〜てしまう", reading: "~te shimau", english: "end up doing ~ / regrettably ~" },
+      ],
+    };
+
+    // ==========================================
+    // ICONS
+    // ==========================================
+    const SettingsIcon = () => (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+    );
+
+    const CloseIcon = () => (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    );
+
+    const CheckIcon = () => (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    );
+
+    const RefreshIcon = () => (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3" />
+      </svg>
+    );
+
+    // ==========================================
+    // MAIN COMPONENT
+    // ==========================================
+    function GenkiFlashcards() {
+      const categories = Object.keys(flashcardData);
+      const chapters = [...new Set(categories.map(cat => cat.split(':')[0]))];
+      
+      const [selectedChapter, setSelectedChapter] = useState("All");
+      const [selectedCategory, setSelectedCategory] = useState("All");
+      const [cards, setCards] = useState([]);
+      const [currentIndex, setCurrentIndex] = useState(0);
+      const [isFlipped, setIsFlipped] = useState(false);
+      const [showReading, setShowReading] = useState(true);
+      const [knownCards, setKnownCards] = useState(() => {
+        try {
+          const saved = localStorage.getItem('genki-known-cards');
+          return saved ? new Set(JSON.parse(saved)) : new Set();
+        } catch { return new Set(); }
+      });
+      const [mode, setMode] = useState("jp-to-en");
+      const [studyMode, setStudyMode] = useState("all");
+      const [showSettings, setShowSettings] = useState(false);
+      
+      const touchStartX = useRef(null);
+      const touchStartY = useRef(null);
+      const cardRef = useRef(null);
+
+      // Save known cards to localStorage
+      useEffect(() => {
+        try {
+          localStorage.setItem('genki-known-cards', JSON.stringify([...knownCards]));
+        } catch {}
+      }, [knownCards]);
+
+      const getFilteredCategories = () => {
+        if (selectedChapter === "All") {
+          return categories;
+        }
+        return categories.filter(cat => cat.startsWith(selectedChapter + ":"));
+      };
+
+      const loadCards = useCallback(() => {
+        let allCards = [];
+        let filteredCategories = categories;
+        
+        if (selectedChapter !== "All") {
+          filteredCategories = categories.filter(cat => cat.startsWith(selectedChapter + ":"));
+        }
+        
+        if (selectedCategory !== "All") {
+          filteredCategories = [selectedCategory];
+        }
+        
+        filteredCategories.forEach(cat => {
+          if (flashcardData[cat]) {
+            flashcardData[cat].forEach(card => {
+              allCards.push({ ...card, category: cat });
+            });
+          }
+        });
+        
+        if (studyMode === "unknown") {
+          allCards = allCards.filter(card => !knownCards.has(`${card.japanese}-${card.english}`));
+        } else if (studyMode === "known") {
+          allCards = allCards.filter(card => knownCards.has(`${card.japanese}-${card.english}`));
+        }
+        
+        setCards(shuffleArray([...allCards]));
+        setCurrentIndex(0);
+        setIsFlipped(false);
+      }, [selectedChapter, selectedCategory, studyMode, knownCards, categories]);
+
+      useEffect(() => {
+        loadCards();
+      }, [selectedChapter, selectedCategory, studyMode]);
+
+      useEffect(() => {
+        setSelectedCategory("All");
+      }, [selectedChapter]);
+
+      const shuffleArray = (array) => {
+        const newArray = [...array];
+        for (let i = newArray.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+        }
+        return newArray;
+      };
+
+      const handleTouchStart = (e) => {
+        touchStartX.current = e.touches[0].clientX;
+        touchStartY.current = e.touches[0].clientY;
+      };
+
+      const handleTouchEnd = (e) => {
+        if (!touchStartX.current || !touchStartY.current) return;
+        
+        const touchEndX = e.changedTouches[0].clientX;
+        const touchEndY = e.changedTouches[0].clientY;
+        
+        const diffX = touchStartX.current - touchEndX;
+        const diffY = touchStartY.current - touchEndY;
+        
+        if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
+          if (diffX > 0) {
+            handleNext();
+          } else {
+            handlePrev();
+          }
+        }
+        
+        touchStartX.current = null;
+        touchStartY.current = null;
+      };
+
+      const handleNext = () => {
+        if (cards.length === 0) return;
+        setIsFlipped(false);
+        setTimeout(() => {
+          setCurrentIndex((prev) => (prev + 1) % cards.length);
+        }, 150);
+      };
+
+      const handlePrev = () => {
+        if (cards.length === 0) return;
+        setIsFlipped(false);
+        setTimeout(() => {
+          setCurrentIndex((prev) => (prev - 1 + cards.length) % cards.length);
+        }, 150);
+      };
+
+      const handleShuffle = () => {
+        setCards(shuffleArray([...cards]));
+        setCurrentIndex(0);
+        setIsFlipped(false);
+      };
+
+      const toggleKnown = () => {
+        if (!cards[currentIndex]) return;
+        const cardKey = `${cards[currentIndex].japanese}-${cards[currentIndex].english}`;
+        const newKnown = new Set(knownCards);
+        if (newKnown.has(cardKey)) {
+          newKnown.delete(cardKey);
+        } else {
+          newKnown.add(cardKey);
+        }
+        setKnownCards(newKnown);
+      };
+
+      const currentCard = cards[currentIndex];
+      const cardKey = currentCard ? `${currentCard.japanese}-${currentCard.english}` : '';
+      const isKnown = knownCards.has(cardKey);
+      const progress = cards.length > 0 ? ((currentIndex + 1) / cards.length) * 100 : 0;
+      const knownCount = knownCards.size;
+      const totalCards = categories.reduce((sum, cat) => sum + flashcardData[cat].length, 0);
+
+      const frontContent = mode === "jp-to-en" ? (
+        <>
+          <div style={{ 
+            fontSize: 'clamp(2.5rem, 10vw, 4rem)', 
+            marginBottom: '1rem', 
+            fontFamily: "'Noto Sans JP', sans-serif",
+            lineHeight: 1.2,
+            fontWeight: 'bold',
+            color: '#1e293b'
+          }}>
+            {currentCard?.japanese}
+          </div>
+          {showReading && (
+            <div style={{ fontSize: 'clamp(1.1rem, 4vw, 1.5rem)', color: '#64748b' }}>
+              {currentCard?.reading}
+            </div>
+          )}
+        </>
+      ) : (
+        <div style={{ 
+          fontSize: 'clamp(1.5rem, 6vw, 2.2rem)', 
+          color: '#334155',
+          padding: '0 1rem',
+          fontWeight: '500'
+        }}>
+          {currentCard?.english}
+        </div>
+      );
+
+      const backContent = mode === "jp-to-en" ? (
+        <div style={{ 
+          fontSize: 'clamp(1.5rem, 6vw, 2.2rem)', 
+          color: '#334155',
+          padding: '0 1rem',
+          fontWeight: '500'
+        }}>
+          {currentCard?.english}
+        </div>
+      ) : (
+        <>
+          <div style={{ 
+            fontSize: 'clamp(2.5rem, 10vw, 4rem)', 
+            marginBottom: '1rem', 
+            fontFamily: "'Noto Sans JP', sans-serif",
+            lineHeight: 1.2,
+            fontWeight: 'bold',
+            color: '#1e293b'
+          }}>
+            {currentCard?.japanese}
+          </div>
+          <div style={{ fontSize: 'clamp(1.1rem, 4vw, 1.5rem)', color: '#64748b' }}>
+            {currentCard?.reading}
+          </div>
+        </>
+      );
+
+      return (
+        <div style={{
+          height: '100dvh',
+          overflow: 'hidden',
+          background: '#f8fafc',
+          fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+          display: 'flex',
+          flexDirection: 'column',
+        }}>
+          {/* HEADER */}
+          <div style={{ 
+            padding: '1rem 1.5rem',
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'space-between',
+            background: 'rgba(255,255,255,0.8)',
+            backdropFilter: 'blur(10px)',
+            WebkitBackdropFilter: 'blur(10px)',
+            zIndex: 10
+          }}>
+            <div>
+              <h1 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#0f172a', margin: 0 }}>
+                げんき I
+              </h1>
+              <p style={{ color: '#64748b', fontSize: '0.75rem', margin: '2px 0 0 0' }}>
+                {totalCards} cards • {knownCount} mastered
+              </p>
+            </div>
+            <button
+              onClick={() => setShowSettings(true)}
+              style={{
+                padding: '0.75rem',
+                borderRadius: '50%',
+                border: 'none',
+                background: '#f1f5f9',
+                color: '#475569',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              <SettingsIcon />
+            </button>
+          </div>
+
+          {/* PROGRESS BAR */}
+          <div style={{ background: '#e2e8f0', height: '3px', width: '100%' }}>
+            <div style={{
+              background: '#f97316',
+              height: '100%',
+              width: `${progress}%`,
+              transition: 'width 0.3s ease'
+            }} />
+          </div>
+
+          {/* MAIN CARD AREA */}
+          <div style={{ 
+            flex: 1, 
+            position: 'relative',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            padding: '1rem',
+            maxWidth: '600px',
+            width: '100%',
+            margin: '0 auto',
+          }}>
+            {currentCard && (
+               <div style={{ 
+                 textAlign: 'center', 
+                 marginBottom: '1.5rem',
+                 opacity: 0.6
+               }}>
+                 <span style={{ 
+                   background: '#e2e8f0', 
+                   padding: '4px 12px', 
+                   borderRadius: '20px', 
+                   fontSize: '0.8rem',
+                   color: '#475569',
+                   fontWeight: '500'
+                 }}>
+                   {currentCard.category.split(': ')[1]} • {currentIndex + 1}/{cards.length}
+                 </span>
+               </div>
+            )}
+
+            {currentCard ? (
+              <div
+                ref={cardRef}
+                onTouchStart={handleTouchStart}
+                onTouchEnd={handleTouchEnd}
+                onClick={() => setIsFlipped(!isFlipped)}
+                style={{
+                  flex: 1,
+                  maxHeight: '60vh',
+                  perspective: '1000px',
+                  cursor: 'pointer',
+                  userSelect: 'none',
+                  WebkitUserSelect: 'none',
+                  WebkitTapHighlightColor: 'transparent',
+                  position: 'relative'
+                }}
+              >
+                <div style={{
+                  width: '100%',
+                  height: '100%',
+                  position: 'relative',
+                  transformStyle: 'preserve-3d',
+                  transition: 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+                  transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)'
+                }}>
+                  {/* Front */}
+                  <div style={{
+                    position: 'absolute', inset: 0,
+                    backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
+                    background: 'white',
+                    borderRadius: '24px',
+                    boxShadow: '0 10px 40px -10px rgba(0,0,0,0.1)',
+                    display: 'flex', flexDirection: 'column',
+                    alignItems: 'center', justifyContent: 'center',
+                    textAlign: 'center',
+                    padding: '2rem',
+                    border: isKnown ? '3px solid #4ade80' : '1px solid rgba(0,0,0,0.05)'
+                  }}>
+                    {frontContent}
+                    <div style={{ position: 'absolute', bottom: '1.5rem', fontSize: '0.8rem', color: '#cbd5e1', fontWeight: '500' }}>
+                      Tap to flip
+                    </div>
+                  </div>
+
+                  {/* Back */}
+                  <div style={{
+                    position: 'absolute', inset: 0,
+                    backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
+                    background: '#fff7ed',
+                    borderRadius: '24px',
+                    boxShadow: '0 10px 40px -10px rgba(0,0,0,0.1)',
+                    display: 'flex', flexDirection: 'column',
+                    alignItems: 'center', justifyContent: 'center',
+                    textAlign: 'center',
+                    padding: '2rem',
+                    transform: 'rotateY(180deg)',
+                    border: isKnown ? '3px solid #4ade80' : '1px solid rgba(249,115,22,0.1)'
+                  }}>
+                    {backContent}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div style={{
+                background: 'white',
+                borderRadius: '24px',
+                padding: '2rem',
+                textAlign: 'center',
+                boxShadow: '0 10px 30px rgba(0,0,0,0.05)'
+              }}>
+                <p style={{ color: '#64748b', fontSize: '1.2rem', marginBottom: '1.5rem' }}>
+                  {studyMode === "unknown" ? "🎉 All cards mastered!" : "No cards selected"}
+                </p>
+                <button
+                  onClick={() => setStudyMode("all")}
+                  style={{
+                    padding: '1rem 2rem',
+                    borderRadius: '12px',
+                    border: 'none',
+                    background: '#f97316',
+                    color: 'white',
+                    fontSize: '1rem',
+                    fontWeight: '600',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Restart Session
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* BOTTOM ACTION BAR */}
+          {cards.length > 0 && (
+            <div style={{ 
+              padding: '1.5rem', 
+              paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))',
+              display: 'grid', 
+              gridTemplateColumns: '1fr auto 1fr', 
+              gap: '1.5rem',
+              alignItems: 'center',
+              maxWidth: '600px',
+              margin: '0 auto',
+              width: '100%'
+            }}>
+              <button onClick={handlePrev} style={{
+                height: '60px', borderRadius: '18px', border: 'none', background: 'white',
+                color: '#64748b', fontSize: '1.5rem', cursor: 'pointer',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center'
+              }}>
+                ←
+              </button>
+              
+              <button onClick={toggleKnown} style={{
+                height: '70px', width: '70px', borderRadius: '50%', border: 'none',
+                background: isKnown ? '#22c55e' : '#f1f5f9',
+                color: isKnown ? 'white' : '#cbd5e1',
+                cursor: 'pointer',
+                boxShadow: isKnown ? '0 4px 15px rgba(34,197,94,0.4)' : 'inset 0 2px 4px rgba(0,0,0,0.05)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                transition: 'all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
+              }}>
+                <CheckIcon />
+              </button>
+
+              <button onClick={handleNext} style={{
+                height: '60px', borderRadius: '18px', border: 'none', 
+                background: '#f97316', color: 'white', fontSize: '1.5rem', cursor: 'pointer',
+                boxShadow: '0 4px 15px rgba(249,115,22,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center'
+              }}>
+                →
+              </button>
+            </div>
+          )}
+
+          {/* SETTINGS SHEET */}
+          {showSettings && (
+            <div style={{
+              position: 'fixed', inset: 0, zIndex: 50,
+              display: 'flex', flexDirection: 'column', justifyContent: 'flex-end'
+            }}>
+              <div 
+                onClick={() => setShowSettings(false)}
+                style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.3)', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)' }} 
+              />
+              
+              <div style={{
+                position: 'relative',
+                background: 'white',
+                borderTopLeftRadius: '24px',
+                borderTopRightRadius: '24px',
+                padding: '1.5rem 1.5rem 3rem 1.5rem',
+                animation: 'slideUp 0.3s ease-out',
+                maxHeight: '85vh',
+                overflowY: 'auto'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+                  <h2 style={{ fontSize: '1.5rem', margin: 0, fontWeight: '700' }}>Settings</h2>
+                  <button onClick={() => setShowSettings(false)} style={{ background: 'none', border: 'none', padding: '0.5rem', cursor: 'pointer', color: '#64748b' }}>
+                    <CloseIcon />
+                  </button>
+                </div>
+
+                <div style={{ display: 'grid', gap: '1.5rem' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.85rem', color: '#64748b', marginBottom: '0.5rem', fontWeight: '600' }}>CHAPTER</label>
+                    <select 
+                      value={selectedChapter} 
+                      onChange={(e) => setSelectedChapter(e.target.value)}
+                      style={{ width: '100%', padding: '1rem', borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '1rem', background: '#f8fafc' }}
+                    >
+                      <option value="All">All Chapters</option>
+                      {chapters.map(ch => <option key={ch} value={ch}>{ch}</option>)}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.85rem', color: '#64748b', marginBottom: '0.5rem', fontWeight: '600' }}>CATEGORY</label>
+                    <select 
+                      value={selectedCategory} 
+                      onChange={(e) => setSelectedCategory(e.target.value)}
+                      style={{ width: '100%', padding: '1rem', borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '1rem', background: '#f8fafc' }}
+                    >
+                      <option value="All">All Categories</option>
+                      {getFilteredCategories().map(cat => <option key={cat} value={cat}>{cat}</option>)}
+                    </select>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.85rem', color: '#64748b', marginBottom: '0.5rem', fontWeight: '600' }}>MODE</label>
+                      <select 
+                        value={mode} 
+                        onChange={(e) => { setMode(e.target.value); setIsFlipped(false); }}
+                        style={{ width: '100%', padding: '1rem', borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '0.9rem', background: '#f8fafc' }}
+                      >
+                        <option value="jp-to-en">JP → EN</option>
+                        <option value="en-to-jp">EN → JP</option>
+                      </select>
+                    </div>
+                    <div>
+                       <label style={{ display: 'block', fontSize: '0.85rem', color: '#64748b', marginBottom: '0.5rem', fontWeight: '600' }}>FILTER</label>
+                       <select 
+                        value={studyMode} 
+                        onChange={(e) => setStudyMode(e.target.value)}
+                        style={{ width: '100%', padding: '1rem', borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '0.9rem', background: '#f8fafc' }}
+                      >
+                        <option value="all">All Cards</option>
+                        <option value="unknown">Unknown</option>
+                        <option value="known">Known</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.5rem 0' }}>
+                     <span style={{ fontSize: '1rem', color: '#334155', fontWeight: '500' }}>Show Romaji</span>
+                     <input 
+                        type="checkbox" 
+                        checked={showReading} 
+                        onChange={(e) => setShowReading(e.target.checked)}
+                        style={{ width: '24px', height: '24px', accentColor: '#f97316' }}
+                     />
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
+                    <button onClick={handleShuffle} style={{ flex: 1, padding: '1rem', borderRadius: '12px', border: 'none', background: '#f1f5f9', color: '#475569', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+                      <RefreshIcon /> Shuffle
+                    </button>
+                    <button onClick={loadCards} style={{ flex: 1, padding: '1rem', borderRadius: '12px', border: 'none', background: '#f1f5f9', color: '#475569', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+                       Reset
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<GenkiFlashcards />);
+  </script>
+</body>
+</html>
