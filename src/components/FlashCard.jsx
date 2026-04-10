@@ -52,7 +52,6 @@ export default function FlashCard({
   const swipeHandlers = useSwipe({
     onSwipeLeft: handleNext,
     onSwipeRight: handlePrev,
-    onTap: tap,
   })
 
   // Front / back content depends on direction.
