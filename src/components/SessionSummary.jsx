@@ -23,7 +23,7 @@ export default function SessionSummary({
 
   return (
     <div className="w-full max-w-md mx-auto px-4 pt-6 pb-28 relative">
-      <div className="relative rounded-3xl bg-gradient-to-br from-sakura via-white to-mint p-8 shadow-md border border-white text-center overflow-hidden">
+      <div className="relative rounded-3xl summary-card p-8 shadow-md border border-surface-dim text-center overflow-hidden">
         {/* Confetti */}
         <div className="absolute inset-x-0 bottom-0 h-0 pointer-events-none">
           {confetti.map((p) => (
@@ -45,7 +45,7 @@ export default function SessionSummary({
         <p className="text-sm text-ink-soft mt-1">You finished {deckLabel}</p>
 
         <div className="grid grid-cols-2 gap-3 mt-6 text-left">
-          <Stat label="Reviewed" value={reviewed} color="bg-white/80" />
+          <Stat label="Reviewed" value={reviewed} color="bg-surface/80" />
           <Stat label="New mastered" value={newlyLearned} color="bg-mint/60" />
         </div>
 
@@ -58,7 +58,7 @@ export default function SessionSummary({
           </button>
           <button
             onClick={onBack}
-            className="h-12 rounded-2xl bg-white/80 border border-white text-ink font-semibold active:scale-[0.99] transition"
+            className="h-12 rounded-2xl bg-surface/80 border border-surface-dim text-ink font-semibold active:scale-[0.99] transition"
           >
             Pick another deck
           </button>

@@ -12,6 +12,7 @@ const defaultState = {
   prefs: {
     showRomaji: true,
     direction: 'jp-en', // 'jp-en' | 'en-jp'
+    darkMode: false,
   },
 }
 

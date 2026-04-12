@@ -9,20 +9,20 @@ export default function Settings({ open, onClose, prefs, setPref, onResetProgres
     <div className="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-ink/30 backdrop-blur-sm" onClick={onClose}>
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md bg-cream rounded-t-3xl sm:rounded-3xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl border border-white"
+        className="w-full max-w-md bg-cream rounded-t-3xl sm:rounded-3xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl border border-surface-dim"
       >
         <div className="flex items-center justify-between mb-5">
           <h3 className="text-xl font-bold text-ink">Settings</h3>
           <button
             onClick={onClose}
-            className="w-10 h-10 rounded-full bg-white/80 flex items-center justify-center text-ink-soft active:scale-95 transition"
+            className="w-10 h-10 rounded-full bg-surface/80 flex items-center justify-center text-ink-soft active:scale-95 transition"
             aria-label="Close"
           >
             ✕
           </button>
         </div>
 
-        <div className="rounded-2xl bg-white/80 p-4 mb-4 flex items-center gap-3">
+        <div className="rounded-2xl bg-surface/80 p-4 mb-4 flex items-center gap-3">
           <div className="text-3xl pulse-soft">🔥</div>
           <div>
             <div className="text-xs uppercase font-semibold tracking-wider text-ink-soft">Current streak</div>
@@ -31,6 +31,11 @@ export default function Settings({ open, onClose, prefs, setPref, onResetProgres
         </div>
 
         <div className="space-y-3">
+          <Toggle
+            label={prefs.darkMode ? '🌙 Dark mode' : '☀️ Light mode'}
+            checked={prefs.darkMode}
+            onChange={(v) => setPref('darkMode', v)}
+          />
           <Toggle
             label="Show romaji on front"
             checked={prefs.showRomaji}
@@ -51,7 +56,7 @@ export default function Settings({ open, onClose, prefs, setPref, onResetProgres
           {!confirmReset ? (
             <button
               onClick={() => setConfirmReset(true)}
-              className="w-full h-12 rounded-2xl bg-white/80 border border-sakura-deep/40 text-sakura-deep font-semibold active:scale-[0.99]"
+              className="w-full h-12 rounded-2xl bg-surface/80 border border-sakura-deep/40 text-sakura-deep font-semibold active:scale-[0.99]"
             >
               Reset all progress
             </button>
@@ -61,7 +66,7 @@ export default function Settings({ open, onClose, prefs, setPref, onResetProgres
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => setConfirmReset(false)}
-                  className="h-11 rounded-xl bg-white text-ink font-semibold"
+                  className="h-11 rounded-xl bg-surface text-ink font-semibold"
                 >
                   Cancel
                 </button>
@@ -88,16 +93,16 @@ function Toggle({ label, checked, onChange }) {
   return (
     <button
       onClick={() => onChange(!checked)}
-      className="w-full flex items-center justify-between rounded-2xl bg-white/80 px-4 h-14 active:scale-[0.99] transition"
+      className="w-full flex items-center justify-between rounded-2xl bg-surface/80 px-4 h-14 active:scale-[0.99] transition"
     >
       <span className="text-sm font-semibold text-ink">{label}</span>
       <span
         className={`relative w-12 h-7 rounded-full transition ${
-          checked ? 'bg-mint-deep' : 'bg-ink-soft/30'
+          checked ? 'bg-lavender-deep' : 'bg-ink-soft/30'
         }`}
       >
         <span
-          className={`absolute top-0.5 w-6 h-6 rounded-full bg-white shadow transition-all ${
+          className={`absolute top-0.5 w-6 h-6 rounded-full bg-surface shadow transition-all ${
             checked ? 'left-[22px]' : 'left-0.5'
           }`}
         />
@@ -108,7 +113,7 @@ function Toggle({ label, checked, onChange }) {
 
 function SelectRow({ label, value, onChange, options }) {
   return (
-    <div className="rounded-2xl bg-white/80 px-4 py-3">
+    <div className="rounded-2xl bg-surface/80 px-4 py-3">
       <div className="text-sm font-semibold text-ink mb-2">{label}</div>
       <div className="grid grid-cols-2 gap-2">
         {options.map((opt) => (
@@ -117,8 +122,8 @@ function SelectRow({ label, value, onChange, options }) {
             onClick={() => onChange(opt.value)}
             className={`h-10 rounded-xl text-xs font-semibold transition ${
               value === opt.value
-                ? 'bg-ink text-white'
-                : 'bg-white text-ink-soft border border-ink-soft/15'
+                ? 'bg-ink text-cream'
+                : 'bg-surface text-ink-soft border border-ink-soft/15'
             }`}
           >
             {opt.label}

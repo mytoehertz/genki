@@ -19,6 +19,18 @@ export default function App() {
 
   const progress = useStudyProgress()
 
+  // ----- Sync dark mode class to <html> -----
+  useEffect(() => {
+    const root = document.documentElement
+    if (progress.prefs.darkMode) {
+      root.classList.add('dark')
+    } else {
+      root.classList.remove('dark')
+    }
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) meta.setAttribute('content', progress.prefs.darkMode ? '#16101e' : '#fef6fb')
+  }, [progress.prefs.darkMode])
+
   // ----- Build accordion sections for the selector -----
   // Words: one accordion per chapter, expanding to category decks.
   const wordSections = useMemo(() => {
@@ -256,12 +268,12 @@ export default function App() {
 
 function Header({ onSettings, streak, showBack, onBack }) {
   return (
-    <header className="sticky top-0 z-20 backdrop-blur-md bg-cream/70 border-b border-white/40">
+    <header className="sticky top-0 z-20 backdrop-blur-md bg-cream/70 border-b border-surface/40">
       <div className="max-w-md mx-auto px-4 h-14 flex items-center justify-between">
         {showBack ? (
           <button
             onClick={onBack}
-            className="w-10 h-10 rounded-full bg-white/80 flex items-center justify-center text-ink active:scale-95"
+            className="w-10 h-10 rounded-full bg-surface/80 flex items-center justify-center text-ink active:scale-95"
             aria-label="Back"
           >
             ←
@@ -280,7 +292,7 @@ function Header({ onSettings, streak, showBack, onBack }) {
           </div>
           <button
             onClick={onSettings}
-            className="w-10 h-10 rounded-full bg-white/80 flex items-center justify-center text-ink active:scale-95"
+            className="w-10 h-10 rounded-full bg-surface/80 flex items-center justify-center text-ink active:scale-95"
             aria-label="Settings"
           >
             ⚙

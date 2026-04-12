@@ -67,7 +67,7 @@ export default function FlashCard({
     <div className="flex flex-col items-center w-full">
       {/* Progress strip */}
       <div className="w-full max-w-md px-1 mb-3 flex items-center gap-3">
-        <div className="flex-1 h-2 rounded-full bg-white/70 overflow-hidden">
+        <div className="flex-1 h-2 rounded-full bg-surface/70 overflow-hidden">
           <div
             className="h-full bg-sakura-deep transition-all duration-300"
             style={{ width: `${total ? ((index + 1) / total) * 100 : 0}%` }}
@@ -116,7 +116,7 @@ export default function FlashCard({
       <div className="w-full max-w-md mt-5 grid grid-cols-2 gap-3">
         <button
           onClick={handleLearning}
-          className="h-14 rounded-2xl bg-white/80 border border-lavender/60 text-ink font-semibold shadow-sm active:scale-[0.98] transition"
+          className="h-14 rounded-2xl bg-surface/80 border border-lavender/60 text-ink font-semibold shadow-sm active:scale-[0.98] transition"
         >
           ↻ Still learning
         </button>
@@ -130,9 +130,9 @@ export default function FlashCard({
 
       {/* Nav row (small) */}
       <div className="w-full max-w-md mt-3 flex items-center justify-between text-sm text-ink-soft">
-        <button onClick={handlePrev} className="px-3 py-2 rounded-xl active:bg-white/60">← Prev</button>
+        <button onClick={handlePrev} className="px-3 py-2 rounded-xl active:bg-surface/60">← Prev</button>
         <span className="font-semibold">{isMastered ? '★ Mastered' : 'Learning'}</span>
-        <button onClick={handleNext} className="px-3 py-2 rounded-xl active:bg-white/60">Next →</button>
+        <button onClick={handleNext} className="px-3 py-2 rounded-xl active:bg-surface/60">Next →</button>
       </div>
     </div>
   )
@@ -141,13 +141,9 @@ export default function FlashCard({
 function CardFace({ main, sub, jp, badge, back, mastered, notes }) {
   return (
     <div
-      className={`flip-face ${back ? 'flip-back' : ''} flex flex-col items-center justify-center px-6 py-8 text-center
-        ${back
-          ? 'bg-gradient-to-br from-lavender via-white to-mint shadow-[0_20px_60px_-25px_rgba(122,106,130,0.4)]'
-          : 'bg-gradient-to-br from-sakura via-white to-butter shadow-[0_20px_60px_-25px_rgba(247,168,196,0.5)]'}
-      `}
+      className={`flip-face ${back ? 'flip-back card-face-back' : 'card-face-front'} flex flex-col items-center justify-center px-6 py-8 text-center`}
     >
-      <div className="absolute top-4 left-4 text-[11px] font-semibold uppercase tracking-wider text-ink-soft/80 bg-white/60 px-2.5 py-1 rounded-full">
+      <div className="absolute top-4 left-4 text-[11px] font-semibold uppercase tracking-wider text-ink-soft/80 bg-surface/60 px-2.5 py-1 rounded-full">
         {badge}
       </div>
       {mastered && (
@@ -165,7 +161,7 @@ function CardFace({ main, sub, jp, badge, back, mastered, notes }) {
         <div className="mt-4 text-base sm:text-lg text-ink-soft italic">{sub}</div>
       )}
       {notes && (
-        <div className="mt-5 max-w-[80%] text-xs text-ink-soft bg-white/60 rounded-xl px-3 py-2">
+        <div className="mt-5 max-w-[80%] text-xs text-ink-soft bg-surface/60 rounded-xl px-3 py-2">
           {notes}
         </div>
       )}

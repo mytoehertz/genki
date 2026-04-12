@@ -1,16 +1,84 @@
 @import "tailwindcss";
 
+/* ---------- Light / Dark palette via CSS custom props ---------- */
+:root {
+  --cream: #fef6fb;
+  --sakura: #ffd6e7;
+  --sakura-deep: #f7a8c4;
+  --mint: #c9efe4;
+  --mint-deep: #7dcfb6;
+  --lavender: #e4d9ff;
+  --lavender-deep: #b6a3ec;
+  --butter: #fff4cc;
+  --ink: #4a3b52;
+  --ink-soft: #7a6a82;
+  --surface: #ffffff;
+  --surface-dim: #f5eef8;
+
+  --bg-gradient-1: #ffe4f0;
+  --bg-gradient-2: #e4d9ff;
+  --bg-gradient-3: #fff4cc;
+
+  --card-front-from: var(--sakura);
+  --card-front-via: #ffffff;
+  --card-front-to: var(--butter);
+  --card-front-shadow: rgba(247, 168, 196, 0.5);
+  --card-back-from: var(--lavender);
+  --card-back-via: #ffffff;
+  --card-back-to: var(--mint);
+  --card-back-shadow: rgba(122, 106, 130, 0.4);
+
+  --summary-from: var(--sakura);
+  --summary-via: #ffffff;
+  --summary-to: var(--mint);
+}
+
+.dark {
+  --cream: #16101e;
+  --sakura: #3d2232;
+  --sakura-deep: #e890b0;
+  --mint: #18302a;
+  --mint-deep: #6ec4a4;
+  --lavender: #261f3a;
+  --lavender-deep: #c4b3f0;
+  --butter: #302a14;
+  --ink: #ede8f2;
+  --ink-soft: #a99bb2;
+  --surface: #221a2e;
+  --surface-dim: #1c1526;
+
+  --bg-gradient-1: #2a1828;
+  --bg-gradient-2: #1e1832;
+  --bg-gradient-3: #252010;
+
+  --card-front-from: #3d2232;
+  --card-front-via: #221a2e;
+  --card-front-to: #302a14;
+  --card-front-shadow: rgba(232, 144, 176, 0.25);
+  --card-back-from: #261f3a;
+  --card-back-via: #221a2e;
+  --card-back-to: #18302a;
+  --card-back-shadow: rgba(196, 179, 240, 0.25);
+
+  --summary-from: #3d2232;
+  --summary-via: #221a2e;
+  --summary-to: #18302a;
+}
+
+/* ---------- Tailwind theme tokens ---------- */
 @theme {
-  --color-cream: #fef6fb;
-  --color-sakura: #ffd6e7;
-  --color-sakura-deep: #f7a8c4;
-  --color-mint: #c9efe4;
-  --color-mint-deep: #7dcfb6;
-  --color-lavender: #e4d9ff;
-  --color-lavender-deep: #b6a3ec;
-  --color-butter: #fff4cc;
-  --color-ink: #4a3b52;
-  --color-ink-soft: #7a6a82;
+  --color-cream: var(--cream);
+  --color-sakura: var(--sakura);
+  --color-sakura-deep: var(--sakura-deep);
+  --color-mint: var(--mint);
+  --color-mint-deep: var(--mint-deep);
+  --color-lavender: var(--lavender);
+  --color-lavender-deep: var(--lavender-deep);
+  --color-butter: var(--butter);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-surface: var(--surface);
+  --color-surface-dim: var(--surface-dim);
 
   --font-sans: "Quicksand", ui-sans-serif, system-ui, sans-serif;
   --font-jp: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
@@ -26,13 +94,17 @@ html, body, #root {
   height: 100%;
 }
 
+html {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans);
   background:
-    radial-gradient(circle at 15% 10%, #ffe4f0 0%, transparent 45%),
-    radial-gradient(circle at 85% 90%, #e4d9ff 0%, transparent 45%),
-    radial-gradient(circle at 50% 50%, #fff4cc 0%, transparent 60%),
+    radial-gradient(circle at 15% 10%, var(--bg-gradient-1) 0%, transparent 45%),
+    radial-gradient(circle at 85% 90%, var(--bg-gradient-2) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, var(--bg-gradient-3) 0%, transparent 60%),
     var(--color-cream);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
@@ -68,6 +140,21 @@ body {
 }
 .flip-back {
   transform: rotateY(180deg);
+}
+
+/* ---------- Card face gradients (swap via custom props) ---------- */
+.card-face-front {
+  background: linear-gradient(to bottom right, var(--card-front-from), var(--card-front-via), var(--card-front-to));
+  box-shadow: 0 20px 60px -25px var(--card-front-shadow);
+}
+.card-face-back {
+  background: linear-gradient(to bottom right, var(--card-back-from), var(--card-back-via), var(--card-back-to));
+  box-shadow: 0 20px 60px -25px var(--card-back-shadow);
+}
+
+/* ---------- Summary gradient ---------- */
+.summary-card {
+  background: linear-gradient(to bottom right, var(--summary-from), var(--summary-via), var(--summary-to));
 }
 
 /* ---------- Sparkle on known ---------- */

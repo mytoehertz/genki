@@ -1,25 +1,16 @@
 import { useState } from 'react'
 import ProgressBar from './ProgressBar.jsx'
 
-/**
- * Collapsible deck selector.
- *
- * `sections` is a list of accordion items. Each item is one of:
- *  - { type: 'group', key, label, decks: [{ key, label, cards }] }   ← e.g. a chapter
- *      Header expands to a list of inner decks (one per category).
- *  - { type: 'deck', key, label, cards }                              ← e.g. a phrase category
- *      Header expands to a "Study" button + a preview list of cards.
- */
 export default function DeckSelector({
   title,
   subtitle,
   sections,
   masteredCountIn,
-  onPick,            // (deck) => void
-  onStudyAll,        // () => void
-  onReview,          // () => void
-  reviewCount,       // number of mastered cards available
-  totalCount,        // total cards in this mode
+  onPick,
+  onStudyAll,
+  onReview,
+  reviewCount,
+  totalCount,
 }) {
   const [openKeys, setOpenKeys] = useState(
     () => new Set(sections.length > 0 ? [sections[0].key] : []),
@@ -58,8 +49,8 @@ export default function DeckSelector({
           disabled={reviewCount === 0}
           className={`w-full mb-4 h-14 rounded-2xl font-semibold border transition ${
             reviewCount === 0
-              ? 'bg-white/50 border-white text-ink-soft/60 cursor-not-allowed'
-              : 'bg-white/90 border-mint-deep/40 text-mint-deep shadow-sm active:scale-[0.99]'
+              ? 'bg-surface/50 border-surface-dim text-ink-soft/60 cursor-not-allowed'
+              : 'bg-surface/90 border-mint-deep/40 text-mint-deep shadow-sm active:scale-[0.99]'
           }`}
         >
           ★ Review {reviewCount} mastered card{reviewCount === 1 ? '' : 's'}
@@ -86,7 +77,7 @@ export default function DeckSelector({
           return (
             <div
               key={section.key}
-              className="rounded-2xl bg-white/80 backdrop-blur-sm shadow-sm border border-white overflow-hidden"
+              className="rounded-2xl bg-surface/80 backdrop-blur-sm shadow-sm border border-surface-dim overflow-hidden"
             >
               <button
                 onClick={() => toggle(section.key)}
@@ -147,7 +138,7 @@ function DeckList({ decks, masteredCountIn, onPick }) {
           <button
             key={deck.key}
             onClick={() => onPick(deck)}
-            className="text-left rounded-xl bg-cream/80 p-3 active:scale-[0.99] transition border border-white"
+            className="text-left rounded-xl bg-surface-dim/80 p-3 active:scale-[0.99] transition border border-surface-dim"
           >
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <div className="text-sm font-semibold text-ink truncate">{deck.label}</div>
@@ -179,7 +170,7 @@ function PhrasePreview({ section, onPick }) {
       </button>
       <ul className="space-y-2">
         {section.cards.map((card) => (
-          <li key={card.id} className="rounded-xl bg-cream/80 px-3 py-2 border border-white">
+          <li key={card.id} className="rounded-xl bg-surface-dim/80 px-3 py-2 border border-surface-dim">
             <div className="font-jp text-sm font-semibold text-ink leading-snug">{card.japanese}</div>
             <div className="text-[11px] text-ink-soft/80 italic mt-0.5">{card.reading}</div>
             <div className="text-xs text-ink-soft mt-0.5">{card.english}</div>
